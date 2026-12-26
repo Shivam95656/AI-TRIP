@@ -1,0 +1,9 @@
+# Assets, licenses and provenance
+
+Destination photographs are bundled locally in `apps/web/public/images/` to avoid runtime image hotlink failures. Exact source image URLs are recorded in [image-sources.json](image-sources.json). They were retrieved under the [Unsplash license](https://unsplash.com/license), which permits downloading and using photos subject to its conditions. Review depicted trademarks/property/personality rights for the actual public use. Udaipur's palace photograph is credited to Maitree Patel on the linked source page. No user testimonials, ratings or platform usage statistics were invented.
+
+The eight destination knowledge summaries in `packages/shared/src/knowledge.ts` and their seed rows were authored for this project and designated CC0 for reuse. Official tourism URLs identify further reading; the summaries are not scraped copies of those pages. City-center coordinates are approximate editorial references, never verified attraction coordinates. Daily budget figures are planning allowances, not quotes.
+
+Instrument Serif and DM Sans are bundled from Fontsource packages; retain their included OFL license files when redistributing font assets. Lucide icons retain their package license. The TripAI app icon is code-generated for this repository. Third-party npm packages retain their respective licenses; inspect dependency license obligations before public distribution. No blanket license for third-party images or dependencies is implied by the CC0 reference dataset.
+
+Map data attribution remains visible. Review the [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/) before using public tile servers in a production application. No offline tile prefetching is implemented. Configure an appropriate licensed tile provider for expected traffic, retaining its attribution and updating CSP.

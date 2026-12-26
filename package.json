@@ -1,0 +1,47 @@
+{
+  "name": "tripai",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c cyan,green \"npm run dev -w @tripai/api\" \"npm run dev -w @tripai/web\"",
+    "build": "npm run build -w @tripai/web && npm run build -w @tripai/api",
+    "typecheck": "tsc --noEmit -p apps/web && tsc --noEmit -p apps/api",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "db:test": "node scripts/test-database.mjs",
+    "format": "prettier --write \"apps/**/*.{ts,tsx,css,json}\" \"packages/**/*.{ts,tsx,json}\" \"tests/**/*.ts\" \"scripts/*.{ts,mjs}\" \"*.{json,ts,md}\" \"docs/**/*.md\"",
+    "db:index": "tsx scripts/index-knowledge.ts",
+    "worker": "npm run worker -w @tripai/api",
+    "test:live": "node scripts/test-live.mjs",
+    "test:build": "node scripts/smoke-build.mjs",
+    "setup:sql": "node scripts/prepare-supabase.mjs",
+    "setup:check": "node scripts/check-setup.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.14",
+    "@eslint/js": "^9.39.0",
+    "@playwright/test": "^1.56.1",
+    "@types/node": "^22.18.0",
+    "@types/supertest": "^6.0.3",
+    "concurrently": "^9.2.1",
+    "eslint": "^9.39.0",
+    "globals": "^16.5.0",
+    "node": "^22.24.0",
+    "prettier": "^3.10.3",
+    "supertest": "^7.1.4",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.46.0",
+    "vitest": "^4.1.12"
+  }
+}

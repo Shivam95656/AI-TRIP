@@ -1,0 +1,9 @@
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('travel-documents','travel-documents',false,10485760,array['application/pdf','image/png','image/jpeg']),('avatars','avatars',false,2097152,array['image/png','image/jpeg']) on conflict(id) do nothing;
+create policy private_document_upload on storage.objects for insert to authenticated with check(bucket_id='travel-documents' and (storage.foldername(name))[1]=auth.uid()::text and public.can_access_trip(((storage.foldername(name))[2])::uuid,true));
+create policy private_document_read on storage.objects for select to authenticated using(bucket_id='travel-documents' and exists(select 1 from public.travel_documents d where d.path=storage.objects.name and public.can_access_trip(d.trip_id)));
+create policy private_document_delete on storage.objects for delete to authenticated using(bucket_id='travel-documents' and ((storage.foldername(name))[1]=auth.uid()::text or exists(select 1 from public.travel_documents d where d.path=storage.objects.name and public.can_access_trip(d.trip_id,true))));
+create policy private_avatar_own on storage.objects for all to authenticated using(bucket_id='avatars' and (storage.foldername(name))[1]=auth.uid()::text) with check(bucket_id='avatars' and (storage.foldername(name))[1]=auth.uid()::text);
+alter publication supabase_realtime add table public.trips,public.trip_comments,public.expenses,public.notifications,public.activity_votes;
+-- Clients use private channels. Presence authorization is scoped to the trip topic.
+create policy trip_presence_read on realtime.messages for select to authenticated using(extension='presence' and topic like 'trip:%' and public.can_access_trip(substring(topic from 6)::uuid));
+create policy trip_presence_write on realtime.messages for insert to authenticated with check(extension='presence' and topic like 'trip:%' and public.can_access_trip(substring(topic from 6)::uuid));

@@ -1,0 +1,58 @@
+# Implementation and verification status
+
+Updated 26 December 2026. This is a working local full-stack application plus real-service adapters, not a certification of public-launch readiness. No cloud services were purchased and no public deployment occurred. Provider-dependent verification is explicitly pending.
+
+## Phase record
+
+| Phase                              | Delivered                                                                                                                   | Verification                                                                            |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 1. Repository/design               | npm TypeScript workspaces; responsive editorial travel interface; light/dark, loading/error/empty states                    | Browser journeys and captured desktop/mobile screenshots; 10/10 browser journeys passed |
+| 2. Auth/database                   | Supabase email/Google/reset/profile/delete, 32 normalized tables, migrations/RLS/Storage/private presence                   | 29 real PostgreSQL checks; hosted Auth and websocket behavior pending                   |
+| 3. Planning/generation             | Four-step planner, drafts, jobs/progress/cancel, structured AI validation, retries and optimistic save                      | Demo HTTP/browser workflows; real model/Redis pending                                   |
+| 4. RAG/recommendations             | Original CC0 dataset, chunk/embed/vector/filter/ingest/reindex, hybrid explained ranking                                    | Domain/schema/SQL coverage; retrieval relevance and paid embeddings pending             |
+| 5. Maps/routes                     | Leaflet clustering/search/nearby/location permission; fixed-stop nearest-neighbour/2-opt; optional road comparison          | Deterministic algorithm tests; actual geocoding/routing keys absent                     |
+| 6. Editor/expenses                 | Autosave/undo/redo/versions, move/edit/delete, warnings, exact splits/settlements/charts/receipts                           | Unit/API and desktop/mobile workflows                                                   |
+| 7. Assistant/collaboration         | SSE with incremental provider parser, native read-only tool calls, confirmed proposals; invitations/comments/votes/presence | Mock stream tests, confirmation E2E, policy tests; hosted two-user session pending      |
+| 8. Notifications/documents/exports | Preference-aware reminders, email queues/outbox, private files, PDF/CSV/ICS, expiring/revocable shares                      | Export/file/access tests; live email and signed URL behavior pending                    |
+| 9. Administration                  | Real counts/usage, role/suspension controls, catalog edits, knowledge, reports, failures, flags/audit                       | Type checks, admin denial and SQL role boundaries; privileged live UI pending           |
+| 10. Hardening/performance          | Strict origins, bounded input, provider allowlist, private caches, lazy routes, local photos/fonts, security tests          | 44 unit/API, 29 SQL and 10 browser checks passed                                        |
+| 11. Delivery                       | Docker/Compose, CI/manual CD, configuration, capstone diagrams, database/API/security/manual/recovery/cost docs             | Files created; Docker/host deployment not executed                                      |
+
+## Feature coverage and limitations
+
+| Requested area      | Implemented behavior                                                                                           | Remaining boundary                                                                                                                                           |
+| ------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Authentication      | Real Supabase flows, PKCE/session verification, profile/avatar, deletion, roles                                | Requires hosted OAuth/SMTP setup and live verification; demo has isolated sessions only                                                                      |
+| Landing             | Photo hero, search, destinations, categories, explanation, FAQ/contact/legal draft pages                       | Legal text needs owner/jurisdiction review                                                                                                                   |
+| Planner             | Required preference fields, multi-city dates, draft/resume, generate/cancel                                    | Production keys and worker are required; no hidden fake AI fallback                                                                                          |
+| Generated itinerary | Overview/day activities/times/estimates/tips/alternatives/packing/budget                                       | No verified hotel inventory, precise future forecasts, attraction hours or invented coordinates; external discovery links substitute for booking credentials |
+| RAG                 | Real embedding pipeline, pgvector and metadata/source/license records                                          | Seed vectors must be indexed with a real key; no measured retrieval quality yet                                                                              |
+| Assistant           | Trip/history context, streaming, bounded tool selection, reviewed full-itinerary proposal                      | Optional revised plan/date/destination preferences are shown for confirmation and saved atomically with the proposal; live model quality remains unverified  |
+| Editor              | Drag/keyboard order, move day, create/edit/delete, times/notes, autosave, undo/redo, snapshots                 | Packing checked state is session-local; large version histories have no retention policy                                                                     |
+| Routes              | Actual geographic heuristic, fixed slots/durations/hours, preview/confirm, optional driving comparison         | No road-time-matrix optimization or accessibility/traffic guarantee                                                                                          |
+| Maps                | Markers/clusters/day sync/geocode/nearby/current-location/navigation                                           | Generated activities intentionally lack coordinates until selected from a provider; production tile license review required                                  |
+| Providers           | Weather, geocoding, places, routing, FX, legitimate hotel/flight discovery URLs                                | Adapters have not been exercised with commercial credentials; FX does not automatically merge different-currency expense totals                              |
+| Budget              | Estimates/actuals/categories/daily allowance/warnings, CRUD/receipts, splits/settlements, exports              | Named participants are bookkeeping labels, not payment identities; transfers are suggestions only                                                            |
+| Collaboration       | Owner/editor/viewer, invitations, comments, activity votes, shared notes/expenses, presence, revisions/history | No hosted multi-user concurrency test yet; field-level merging is intentionally not automatic                                                                |
+| Discovery           | Catalog search/filter/detail/compare/wishlist/recent/hybrid reasons                                            | Attraction detail is a curated highlight with external lookup, not a dedicated rich attraction page; one wishlist UI despite named-list schema               |
+| Weather             | Supported forecast range/source/timestamp, weather context for AI alternatives                                 | General generation/assistant alternatives, not a separately verified weather-triggered replan engine                                                         |
+| Notifications       | In-app itinerary/budget/collaboration, departure/activity jobs, invitation email, optional email outbox        | Destination timezone catalog is limited; owner reminder fanout only; email scan is bounded to recent records and needs scale/load work                       |
+| Documents           | Private buckets, validated types/size, short signed downloads and deletion                                     | No malware/quarantine service; hosted deletion failures require reconciliation                                                                               |
+| Sharing/exports     | Itinerary/expense PDF, CSV, ICS, printing, private collaboration/public revocation                             | Calendar uses known destination zones or clearly labelled floating time; PDFs use built-in fonts with limited non-Latin coverage                             |
+| Dashboard           | Real trips/countdown/status, budgets, saved destinations, recent records, notifications/recommendations        | Trip list source is capped at 200; server-side pagination needs expansion for large accounts                                                                 |
+| Admin               | User actions, edit/publish catalog, ingest/delete knowledge, reports, usage/cost/health/jobs/audit/flags       | Rich destination/attraction creation uses reviewed SQL; provider health is process-local and costs omit some provider billing categories                     |
+| PWA                 | Install manifest/icons, service worker, generic offline screen                                                 | No private offline cache or offline itinerary editing                                                                                                        |
+
+## Current verification evidence
+
+- Final TypeScript and ESLint checks passed.
+- 44 Vitest/Supertest checks passed, including the incremental stream and timezone tests.
+- 29 PostgreSQL/pgvector checks passed, including every migration, storage object isolation and presence permissions. A storage SQL name-resolution defect was found and fixed by these tests.
+- Full source-stable browser run: 10/10 passed on desktop and mobile Chromium. The earlier restart-interrupted run was superseded.
+- Production web/API/worker bundles built successfully. The compiled API startup, health and OpenAPI smoke test passed.
+- Latest npm audit: 0 reported vulnerabilities. This is not a penetration test.
+- Docker/psql were absent. PGlite executes PostgreSQL in-process but does not emulate hosted Auth, storage signing or websocket infrastructure.
+
+## Exact remaining release work
+
+Local final check outcomes are recorded in docs/testing.md. Run Docker builds/startup in Docker-capable CI. Configure staging Supabase/Redis/Gemini/providers/SMTP and execute opt-in live tests plus the manual two-user acceptance checks. Review model behavior/provenance, accessibility, image/provider licensing and legal copy. Perform backup/restore and incident drills. Resolve or explicitly scope the product limitations above before claiming all requested functionality or a public launch. The launch checklist is authoritative for external gates.

@@ -1,0 +1,14 @@
+{
+  "license": "https://unsplash.com/license",
+  "sources": {
+    "bali": "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1600&q=82&fm=jpg",
+    "jaipur": "https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=1600&q=82&fm=jpg",
+    "kyoto": "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1600&q=82&fm=jpg",
+    "goa": "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=1600&q=82&fm=jpg",
+    "paris": "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1600&q=82&fm=jpg",
+    "swiss-alps": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=82&fm=jpg",
+    "singapore": "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=1600&q=82&fm=jpg",
+    "udaipur": "https://images.unsplash.com/photo-1695956353120-54ce5e91632b?auto=format&fit=crop&w=1600&q=82&fm=jpg"
+  },
+  "udaipurSourcePage": "https://unsplash.com/photos/city-palace-on-lake-pichola-udaipur-t2x2R0ZpXpw"
+}

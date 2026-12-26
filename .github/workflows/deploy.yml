@@ -1,0 +1,33 @@
+name: Approved staging or production deployment
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        options: [staging, production]
+        default: staging
+        required: true
+permissions:
+  contents: read
+jobs:
+  deploy:
+    environment: ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run check && npm run db:test
+      - name: Trigger configured Render deployment hooks
+        env:
+          API_HOOK: ${{ secrets.RENDER_API_DEPLOY_HOOK }}
+          WORKER_HOOK: ${{ secrets.RENDER_WORKER_DEPLOY_HOOK }}
+          WEB_HOOK: ${{ secrets.RENDER_WEB_DEPLOY_HOOK }}
+        run: |
+          test -n "$API_HOOK" && test -n "$WORKER_HOOK" && test -n "$WEB_HOOK"
+          curl --fail --silent --show-error --output /dev/null -X POST "$API_HOOK"
+          curl --fail --silent --show-error --output /dev/null -X POST "$WORKER_HOOK"
+          curl --fail --silent --show-error --output /dev/null -X POST "$WEB_HOOK"

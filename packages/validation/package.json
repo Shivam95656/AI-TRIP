@@ -1,0 +1,10 @@
+{
+  "name": "@tripai/validation",
+  "version": "1.0.0",
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@tripai/shared": "*",
+    "zod": "^4.6.7"
+  }
+}

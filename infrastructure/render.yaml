@@ -1,0 +1,42 @@
+# Review pricing and fill secrets before applying. Automatic deployment is disabled.
+services:
+  - type: web
+    name: tripai-api
+    runtime: node
+    buildCommand: npm ci && npm run build -w @tripai/api
+    startCommand: node apps/api/dist/server.js
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: off
+    envVars:
+      - fromGroup: tripai-server
+      - key: NODE_VERSION
+        value: 22.24.0
+  - type: worker
+    name: tripai-worker
+    runtime: node
+    buildCommand: npm ci && npm run build -w @tripai/api
+    startCommand: node apps/api/dist/worker.js
+    autoDeployTrigger: off
+    envVars:
+      - fromGroup: tripai-server
+      - key: NODE_VERSION
+        value: 22.24.0
+  - type: web
+    name: tripai-web
+    runtime: static
+    buildCommand: npm ci && npm run build -w @tripai/web
+    staticPublishPath: apps/web/dist
+    autoDeployTrigger: off
+    envVars:
+      - fromGroup: tripai-browser
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
