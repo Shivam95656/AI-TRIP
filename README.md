@@ -2,7 +2,9 @@
 
 A full-stack travel workspace with a responsive React interface, versioned itineraries, deterministic expense accounting, source-attributed Gemini planning, private documents and Supabase collaboration.
 
-**Delivery status:** implemented local application with explicit demo mode, production adapters and deployment artifacts. It is **not certified launch-ready**: hosted integrations, container execution, operational recovery and legal review still need verification. See [implementation status](IMPLEMENTATION_STATUS.md) and [launch checklist](LAUNCH_CHECKLIST.md). No services have been purchased or publicly deployed.
+**Live app:** [Open TripAI Discover](https://tripai-free.onrender.com/discover)
+
+**Delivery status:** a hosted demo is available, but the application is **not certified launch-ready**: hosted integrations, container execution, operational recovery and legal review still need verification. See [implementation status](IMPLEMENTATION_STATUS.md) and [launch checklist](LAUNCH_CHECKLIST.md). No services have been purchased.
 
 ![TripAI desktop landing page](docs/screenshots/landing-desktop.png)
 
