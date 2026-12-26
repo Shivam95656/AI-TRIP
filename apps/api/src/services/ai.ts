@@ -11,6 +11,7 @@ import { config, demo } from "../config.ts";
 import { AppError } from "../lib/errors.ts";
 import { type Context, dbCheck, serviceClient } from "../repositories/store.ts";
 import { streamGemini } from "./streaming.ts";
+import { geminiSchema } from "./gemini-schema.ts";
 import { resolveAssistantTools } from "./assistant-tools.ts";
 import { requireFeature } from "./features.ts";
 import { findDestination } from "../domain/recommendations.ts";
@@ -33,7 +34,7 @@ export async function generateJson<T>(
   const url = new URL(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.GEMINI_MODEL)}:generateContent`,
   );
-  const responseSchema = z.toJSONSchema(schema, { target: "draft-7" });
+  const responseSchema = geminiSchema(schema);
   for (let attempt = 0; attempt < 2; attempt++) {
     const requestBody = {
       systemInstruction: { parts: [{ text: system }] },
