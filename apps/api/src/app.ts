@@ -6,6 +6,7 @@ import cookieParser from "cookie-parser";
 import rateLimit from "express-rate-limit";
 import swaggerUi from "swagger-ui-express";
 import { randomUUID } from "node:crypto";
+import { resolve, extname } from "node:path";
 import { z } from "zod";
 import { config, demo } from "./config.ts";
 import { asyncRoute, errorHandler, AppError, logger } from "./lib/errors.ts";
@@ -27,7 +28,38 @@ export function createApp() {
       ? [config.WEB_ORIGIN]
       : [config.WEB_ORIGIN, "http://localhost:5173", "http://127.0.0.1:5173"];
   app.use(
-    helmet(),
+    helmet({
+      contentSecurityPolicy: config.WEB_STATIC_DIR
+        ? {
+            directives: {
+              "connect-src": [
+                "'self'",
+                ...(config.SUPABASE_URL
+                  ? [
+                      new URL(config.SUPABASE_URL).origin,
+                      new URL(config.SUPABASE_URL).origin.replace(
+                        "https:",
+                        "wss:",
+                      ),
+                    ]
+                  : []),
+              ],
+              "img-src": [
+                "'self'",
+                "data:",
+                "blob:",
+                "https://*.tile.openstreetmap.org",
+                ...(config.SUPABASE_URL
+                  ? [new URL(config.SUPABASE_URL).origin]
+                  : []),
+              ],
+              "worker-src": ["'self'"],
+              "object-src": ["'none'"],
+              "frame-ancestors": ["'none'"],
+            },
+          }
+        : undefined,
+    }),
     cors({ origin: origins, credentials: true }),
     express.json({ limit: "512kb" }),
     cookieParser(config.DEMO_COOKIE_SECRET),
@@ -284,6 +316,28 @@ export function createApp() {
     }),
   );
   app.use("/api/v1", tripRoutes(), accountRoutes());
+  if (config.WEB_STATIC_DIR) {
+    const directory = resolve(config.WEB_STATIC_DIR);
+    app.use((req, res, next) => {
+      if (req.path === "/api" || req.path.startsWith("/api/")) return next();
+      express.static(directory, { dotfiles: "deny", index: false })(
+        req,
+        res,
+        next,
+      );
+    });
+    app.get("*", (req, res, next) => {
+      if (
+        req.path === "/api" ||
+        req.path.startsWith("/api/") ||
+        extname(req.path) ||
+        req.path.split("/").some((segment) => segment.startsWith(".")) ||
+        !req.accepts("html")
+      )
+        return next();
+      res.sendFile(resolve(directory, "index.html"));
+    });
+  }
   app.use((_req, _res, next) =>
     next(new AppError(404, "NOT_FOUND", "Endpoint not found.")),
   );

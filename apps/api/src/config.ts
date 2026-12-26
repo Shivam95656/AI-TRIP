@@ -11,6 +11,7 @@ const schema = z.object({
     .default("development"),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   WEB_ORIGIN: z.string().url().default("http://localhost:5173"),
+  WEB_STATIC_DIR: z.string().optional(),
   DEMO_MODE: z.enum(["true", "false"]).default("true"),
   DEMO_COOKIE_SECRET: z
     .string()

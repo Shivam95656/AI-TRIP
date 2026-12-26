@@ -31,6 +31,14 @@ flowchart LR
 
 ## Render
 
+### Free prototype deployment
+
+`infrastructure/render-free.yaml` defines one explicitly free web service. It builds the web and API workspaces and runs `scripts/start-free.mjs`, which supervises the API and queue worker together. The API serves the built frontend with SPA routing and a Content Security Policy that allows the configured Supabase host and default map tiles. `RENDER_EXTERNAL_URL` supplies the HTTPS application origin; keep `VITE_API_URL` empty for same-origin API calls. Only application credentials belong on this host; never upload Render or Supabase administration tokens.
+
+This is prototype hosting, not an always-on production deployment. Render sleeps the entire instance after inactivity; generation and reminders pause until traffic wakes it. All free web services in the workspace share its monthly allowance. Redis without persistence can also lose jobs. The supervisor stops both processes if either exits unexpectedly so the host can restart a consistent service. No paid background worker is provisioned. Gemini usage remains subject to the user's provider quota and pricing.
+
+Add the deployed origin and exact `/auth/callback` and `/auth/reset` URLs to Supabase Auth's allowed redirects. Existing local URLs can remain available for development. Automatic deployment is disabled, so later releases require an explicit deployment.
+
 `infrastructure/render.yaml` defines API, worker and static site; provision environment groups `tripai-server` and `tripai-browser` before applying. Use a compatible persistent Redis service and Supabase, not a second relational database. The browser group contains only public Vite variables. `VITE_API_URL` is the API origin, not `/api/v1`. Set `WEB_ORIGIN` to the static frontend origin. Disable automatic deploys until release approval.
 
 The blueprint is a template and has not been submitted to Render validation. Review service plans, region, outbound network restrictions and current [Blueprint schema](https://render.com/docs/blueprint-spec) in your account. SSE needs streaming responses and a request timeout greater than the configured provider timeout.
